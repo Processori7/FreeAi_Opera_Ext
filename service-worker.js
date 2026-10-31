@@ -45,23 +45,6 @@ async function checkUrl(url, method) {
   }
 }
 
-async function checkUrlContent(url) {
-  const result = await fetchWithFallback(url, { method: 'GET' });
-  if (result.error) return { error: true };
-  if (result.mode === 'no-cors') {
-    return { status: 0, type: 'opaque' };
-  }
-  try {
-    if (result.resp.status === 404 || result.resp.status === 410 || result.resp.status >= 500) {
-      return { status: result.resp.status, error: 'http_error' };
-    }
-    const text = (await result.resp.text()).slice(0, 4096);
-    return { status: result.resp.status, text: text };
-  } catch (e) {
-    return { status: result.resp.status };
-  }
-}
-
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'checkFrame') {
     checkUrl(message.url).then((result) => {
@@ -101,18 +84,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
       }
       sendResponse({ ok: true });
-    });
-    return true;
-  }
-  if (message.type === 'checkDead') {
-    checkUrl(message.url).then((result) => {
-      sendResponse(result);
-    });
-    return true;
-  }
-  if (message.type === 'checkDeadContent') {
-    checkUrlContent(message.url).then((result) => {
-      sendResponse(result);
     });
     return true;
   }
