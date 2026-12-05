@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Free AI service",
-  "version": "16.6.88",
+  "version": "16.6.89",
   "description": "Free AI services in Sidebar!",
   "author": "Processor",
   "background": {
